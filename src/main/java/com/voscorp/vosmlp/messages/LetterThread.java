@@ -33,6 +33,7 @@ public class LetterThread {
     private boolean unreadForRecipient;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private boolean escalated; // передано администрации из-за просрочки ответа
 
     protected LetterThread() {}
 
@@ -88,4 +89,6 @@ public class LetterThread {
     public boolean isUnreadForRecipient() { return unreadForRecipient; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public boolean isEscalated() { return escalated; }
+    public void markEscalated() { this.escalated = true; }
 }

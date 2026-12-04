@@ -183,7 +183,12 @@ public class LetterService {
 
     // Письмо от системы (ответа не требует)
     public void sendFromSystem(AppUser recipient, String subject, String body) {
-        LetterThread thread = new LetterThread(subject, null, recipient, false, LetterCategory.INFO, 2);
+        sendFromSystem(recipient, subject, body, LetterCategory.INFO, 2);
+    }
+
+    // Письмо от системы с категорией и приоритетом
+    public void sendFromSystem(AppUser recipient, String subject, String body, LetterCategory category, int priority) {
+        LetterThread thread = new LetterThread(subject, null, recipient, false, category, priority);
         thread.afterLetter(null);
         thread = threads.save(thread);
         letters.save(new Letter(thread, null, "Система", body));

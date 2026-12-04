@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('Положение', 'standingStyle.css')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{layout/layout :: sidebar('standing')}"></aside>
+    <div class="content">
+        <header th:replace="~{layout/layout :: topbar('Положение')}"></header>
+        <main class="page">
+
+            <div class="card score-card">
+                <h2 th:text="${ownerName}"></h2>
+                <p class="muted">Баллы за <b th:text="${monthLabel}"></b>. Каждый месяц счёт начинается со 100.</p>
+                <div class="score-row">
+                    <span class="score-big" th:text="${score}"></span>
+                    <span class="muted">из 100</span>
+                    <span class="chip" th:if="${deducted > 0}" th:classappend="${scoreClass}" th:text="${'Снято в этом месяце: ' + deducted}"></span>
+                    <span class="chip ok" th:if="${deducted == 0}">Нарушений в этом месяце нет</span>
+                </div>
+                <div class="bar"><div class="bar-fill" th:classappend="${scoreClass}" th:style="'width:' + ${score} + '%'"></div></div>
+                <p class="muted">Дисциплинарное: минус 25, замечание: минус 10, примечание: минус 3.
+                    Баллы не влияют на переголосование старосты: на него влияют только дисциплинарные замечания (больше трёх).</p>
+            </div>
+
+            <h2 class="section-title">Последние месяцы</h2>
+            <div class="history">
+                <div class="history-item" th:each="h : ${history}">
+                    <span class="muted" th:text="${h.label}"></span>
+                    <b class="history-score" th:text="${h.score}"></b>
+                    <span class="chip" th:classappend="${h.scoreClass}" th:text="${h.score >= 80 ? 'Хорошо' : (h.score >= 50 ? 'Есть замечания' : 'Плохо')}"></span>
+                </div>
+            </div>
+
+            <h2 class="section-title">Все записи</h2>
+            <p th:if="${#lists.isEmpty(entries)}">Записей нет. Так держать!</p>
+            <div class="table-wrap" th:unless="${#lists.isEmpty(entries)}">
+                <table class="table">
+                    <tr><th>Дата</th><th>Вид</th><th>Баллы</th><th>Причина</th><th>Кто</th><th>Месяц</th></tr>
+                    <tr th:each="e : ${entries}">
+                        <td th:text="${e.dateText}"></td>
+                        <td><span class="chip" th:classappend="${e.typeClass}" th:text="${e.typeLabel}"></span></td>
+                        <td><b th:text="${e.points}"></b></td>
+                        <td th:text="${e.reason}"></td>
+                        <td th:text="${e.source}"></td>
+                        <td th:text="${e.monthLabel}"></td>
+                    </tr>
+                </table>
+            </div>
+
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -13,4 +13,5 @@ public interface LetterThreadRepository extends JpaRepository<LetterThread, Long
     // важные письма без ответа (для главной страницы преподавателя)
     List<LetterThread> findByRecipientAndPriorityGreaterThanEqualAndRequiresReplyTrueAndAnsweredFalseOrderByUpdatedAtDesc(
             AppUser recipient, int priority);
+    List<LetterThread> findByRequiresReplyTrueAndAnsweredFalseAndEscalatedFalse();
 }

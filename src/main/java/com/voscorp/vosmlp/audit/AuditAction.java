@@ -28,6 +28,8 @@ public enum AuditAction {
     APPLICATION_REJECTED("Заявка отклонена"),
     APPLICATION_FORWARDED("Заявка передана администрации"),
     APPLICATION_RETURNED("Заявка возвращена преподавателю"),
+    LETTER_ESCALATED("Письмо передано администрации"),
+    STANDING_RECORD_ADDED("Запись в положении"),
     LETTER_SENT("Письмо отправлено"),
     ALERT_ATTENDANCE("Сработал порог посещаемости");
 
