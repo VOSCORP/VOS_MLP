@@ -30,6 +30,10 @@ public class Voting {
     private LocalDateTime closesAt;
     private LocalDateTime closedAt;
 
+    @Column(length = 300)
+    private String decision;      // итог, например «Назначен староста: …»
+    private LocalDateTime decidedAt;
+
     protected Voting() {}
 
     public Voting(VotingType type, StudyGroup studyGroup, AppUser createdBy, LocalDateTime closesAt) {
@@ -46,6 +50,12 @@ public class Voting {
         this.closedAt = LocalDateTime.now();
     }
 
+    public void markDecided(String text) {
+        this.status = VotingStatus.DECIDED;
+        this.decision = text;
+        this.decidedAt = LocalDateTime.now();
+    }
+
     public boolean isOpen() { return status == VotingStatus.OPEN; }
 
     public Long getId() { return id; }
@@ -57,4 +67,6 @@ public class Voting {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getClosesAt() { return closesAt; }
     public LocalDateTime getClosedAt() { return closedAt; }
+    public String getDecision() { return decision; }
+    public LocalDateTime getDecidedAt() { return decidedAt; }
 }

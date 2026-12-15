@@ -33,6 +33,11 @@ public enum AuditAction {
     VOTING_CREATED("Голосование создано"),
     VOTING_CLOSED("Голосование завершено"),
     BALLOT_SUBMITTED("Бюллетень отправлен"),
+    CONSENT_REQUESTED("Запрошено согласие кандидатов"),
+    CONSENT_ANSWERED("Ответ кандидата"),
+    CANDIDATE_REMOVED("Кандидат убран из голосования"),
+    CANDIDATE_DISQUALIFIED("Кандидат дисквалифицирован"),
+    VOTING_DECIDED("Решение по голосованию принято"),
     LETTER_SENT("Письмо отправлено"),
     ALERT_ATTENDANCE("Сработал порог посещаемости");
 

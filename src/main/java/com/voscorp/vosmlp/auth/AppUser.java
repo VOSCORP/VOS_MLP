@@ -56,4 +56,6 @@ public class AppUser {
     public boolean isCandidacyBanned() {
         return candidacyBannedUntil != null && candidacyBannedUntil.isAfter(java.time.LocalDateTime.now());
     }
+
+    public void setRole(UserRole role) { this.role = role; }
 }

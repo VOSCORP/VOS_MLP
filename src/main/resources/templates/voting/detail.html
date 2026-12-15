@@ -19,13 +19,19 @@
                 <span class="chip" th:classappend="${v.statusClass}" th:text="${v.statusLabel}"></span>
             </div>
 
+            <!-- Решение принято -->
+            <div class="card decided-card" th:if="${v.dec.decided}">
+                <h3>Решение принято</h3>
+                <p th:text="${v.dec.decisionText}"></p>
+            </div>
+
             <!-- Идёт голосование: бюллетень -->
             <form th:if="${v.canVote}" class="card ballot"
                   th:action="@{/votings/{id}/vote(id=${v.id})}" method="post"
                   onsubmit="return confirm('После отправки бюллетень изменить нельзя. Отправить?')">
                 <h3>Ваш бюллетень</h3>
                 <p class="muted">Выберите по каждому пункту. Если ничего не выбрать (воздерживаюсь), этот пункт не влияет на результат.
-                    Результаты и чужие голоса вы не увидите, только проценты после завершения.</p>
+                    Чужие голоса вы не увидите, только проценты после завершения.</p>
                 <div class="ballot-row" th:each="o : ${v.options}">
                     <b th:text="${o.name}"></b>
                     <div class="ballot-choices">
@@ -43,7 +49,20 @@
             <p class="card" th:if="${v.open and v.voted}">Вы проголосовали. Результаты откроются после завершения голосования.</p>
             <p class="card" th:if="${v.notAllowedReason != ''}" th:text="${v.notAllowedReason}"></p>
 
-            <!-- Куратор и админ: ход голосования -->
+            <!-- Кандидату: согласие -->
+            <form th:if="${v.dec.myPending}" class="card consent-card"
+                  th:action="@{/votings/{id}/consent(id=${v.id})}" method="post">
+                <h3>Вы среди лучших кандидатов</h3>
+                <p>Хотите стать старостой группы? Без вашего согласия вас не назначат.</p>
+                <div class="consent-buttons">
+                    <button class="btn btn-main" type="submit" name="answer" value="agree">Согласен</button>
+                    <button class="btn" type="submit" name="answer" value="decline">Отказываюсь</button>
+                </div>
+            </form>
+            <p class="card" th:if="${v.dec.isCandidate and !v.dec.myPending and v.closed and v.dec.myConsentLabel != 'Согласие не запрашивалось'}"
+               th:text="${'Ваш ответ: ' + v.dec.myConsentLabel}"></p>
+
+            <!-- Куратор и админ: ход голосования и дисквалификация -->
             <div class="card" th:if="${v.open and v.manager}">
                 <p>Проголосовали: <b th:text="${v.submitted}"></b> из <b th:text="${v.totalVoters}"></b>.
                     Кто как голосует, станет видно после завершения.</p>
@@ -51,7 +70,15 @@
                     <button class="btn btn-main" type="submit" th:disabled="${!v.canClose}">Закрыть досрочно</button>
                     <span class="muted" th:unless="${v.canClose}">Закрыть досрочно можно, когда проголосуют все.</span>
                 </form>
-                <ul class="muted"><li th:each="o : ${v.options}" th:text="${o.name}"></li></ul>
+
+                <div class="mod-row" th:each="r : ${v.dec.rows}" th:if="${!r.removed}">
+                    <b th:text="${r.name}"></b>
+                    <form class="inline-form" th:if="${v.dec.canModerate}"
+                          th:action="@{/votings/{id}/options/{o}/disqualify(id=${v.id},o=${r.optionId})}" method="post">
+                        <input type="text" name="reason" maxlength="300" placeholder="Причина дисквалификации" required>
+                        <button class="btn" type="submit">Дисквалифицировать</button>
+                    </form>
+                </div>
             </div>
 
             <!-- Результаты -->
@@ -62,7 +89,7 @@
                 <div class="card chart-card" th:each="r : ${v.results}">
                     <div class="chart-name">
                         <b th:text="${r.name}"></b>
-                        <span class="chip ok" th:if="${r.leader}">Лидер</span>
+                        <span class="chip ok" th:if="${r.leader}">Больше всего «за»</span>
                     </div>
 
                     <div class="chart-bar" th:if="${r.decisive > 0}">
@@ -86,6 +113,60 @@
                 </div>
 
                 <p class="muted" th:if="${v.manager}">Проголосовали: <b th:text="${v.submitted}"></b> из <b th:text="${v.totalVoters}"></b>.</p>
+            </section>
+
+            <!-- Решение куратора: назначение -->
+            <section class="card decision-panel" th:if="${v.manager and v.closed and !v.dec.decided and v.dec.candidateBased}">
+                <h3>Решение куратора</h3>
+
+                <form th:if="${v.dec.canRequestConsent}" th:action="@{/votings/{id}/consent-request(id=${v.id})}" method="post">
+                    <button class="btn btn-main" type="submit">Отправить кандидатам вопрос о согласии</button>
+                    <span class="muted">Без согласия кандидата назначить его нельзя.</span>
+                </form>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <tr><th>Кандидат</th><th>Доля «за»</th><th>Согласие</th><th>Действия</th></tr>
+                        <tr th:each="r : ${v.dec.rows}">
+                            <td th:text="${r.name}"></td>
+                            <td><span th:text="${r.forPercent + '%'}"></span></td>
+                            <td><span class="chip" th:classappend="${r.consentClass}" th:text="${r.consentLabel}"></span></td>
+                            <td>
+                                <div class="mod-actions" th:if="${v.dec.canModerate and !r.removed}">
+                                    <form th:action="@{/votings/{id}/options/{o}/remove(id=${v.id},o=${r.optionId})}" method="post">
+                                        <button class="btn" type="submit">Убрать из голосования</button>
+                                    </form>
+                                    <form class="inline-form" th:action="@{/votings/{id}/options/{o}/disqualify(id=${v.id},o=${r.optionId})}" method="post">
+                                        <input type="text" name="reason" maxlength="300" placeholder="Причина дисквалификации" required>
+                                        <button class="btn" type="submit">Дисквалифицировать</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <p th:if="${v.dec.leaderName != ''}">Кандидат на роль старосты: <b th:text="${v.dec.leaderName}"></b>
+                    (доля «за» <b th:text="${v.dec.leaderPercent + '%'}"></b>).</p>
+                <p class="muted" th:if="${v.dec.blockReason != ''}" th:text="${v.dec.blockReason}"></p>
+
+                <form th:if="${v.dec.canDecide}" th:action="@{/votings/{id}/decide(id=${v.id})}" method="post">
+                    <button class="btn btn-main btn-big" type="submit">Назначить старосту: подписать через VOS Gov</button>
+                </form>
+            </section>
+
+            <!-- Решение куратора: снятие -->
+            <section class="card decision-panel" th:if="${v.dec.canDecideRemoval}">
+                <h3>Решение куратора</h3>
+                <p>Результат голосования выше. Решение за вами.</p>
+                <div class="consent-buttons">
+                    <form th:action="@{/votings/{id}/decide(id=${v.id})}" method="post">
+                        <button class="btn btn-main" type="submit">Снять с поста: подписать через VOS Gov</button>
+                    </form>
+                    <form th:action="@{/votings/{id}/keep(id=${v.id})}" method="post">
+                        <button class="btn" type="submit">Оставить на посту</button>
+                    </form>
+                </div>
             </section>
 
             <p><a class="btn" th:href="@{/votings}">К списку</a></p>

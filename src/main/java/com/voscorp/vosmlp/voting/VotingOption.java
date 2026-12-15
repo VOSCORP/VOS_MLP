@@ -16,14 +16,21 @@ public class VotingOption {
     @ManyToOne
     private AppUser candidate;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "consent_status")
+    private ConsentStatus consent;
+
     protected VotingOption() {}
 
     public VotingOption(Voting voting, AppUser candidate) {
         this.voting = voting;
         this.candidate = candidate;
+        this.consent = ConsentStatus.NOT_ASKED;
     }
 
     public Long getId() { return id; }
     public Voting getVoting() { return voting; }
     public AppUser getCandidate() { return candidate; }
+    public ConsentStatus getConsent() { return consent; }
+    public void setConsent(ConsentStatus consent) { this.consent = consent; }
 }
