@@ -14,6 +14,20 @@
         <a class="btn btn-main btn-big" th:href="@{/journal}">Открыть журнал</a>
       </section>
 
+        <section class="important-letters card" th:if="${openDecrees != null and !#lists.isEmpty(openDecrees)}">
+            <h2>Указ администрации</h2>
+            <ul class="prio-list">
+                <li class="prio-row prio-critical" th:each="d : ${openDecrees}">
+                    <span class="prio-badge">10</span>
+                    <div class="grow">
+                        <b th:text="${'Переголосование старосты группы ' + d.groupName}"></b>
+                        <span class="muted" th:text="${'Староста ' + d.removedName + ' снят с поста. Срок: до ' + d.deadlineText}"></span>
+                    </div>
+                    <a class="btn btn-main" th:href="@{/votings/new(groupId=${d.groupId})}">Создать голосование</a>
+                </li>
+            </ul>
+        </section>
+
       <section class="important-letters card" th:if="${importantLetters != null and !#lists.isEmpty(importantLetters)}">
         <h2>Важные письма</h2>
         <ul class="prio-list">

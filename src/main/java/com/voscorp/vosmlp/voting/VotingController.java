@@ -22,13 +22,16 @@ public class VotingController {
     private final VotingDecisionService decisions;
     private final SignatureService signatures;
     private final AppUserRepository users;
+    private final com.voscorp.vosmlp.decree.DecreeService decrees;
 
     public VotingController(VotingService service, VotingDecisionService decisions,
-                            SignatureService signatures, AppUserRepository users) {
+                            SignatureService signatures, AppUserRepository users,
+                            com.voscorp.vosmlp.decree.DecreeService decrees) {
         this.service = service;
         this.decisions = decisions;
         this.signatures = signatures;
         this.users = users;
+        this.decrees = decrees;
     }
 
     private AppUser currentUser(Authentication authentication) {
@@ -73,6 +76,7 @@ public class VotingController {
             redirect.addFlashAttribute("error", r.error());
             return "redirect:/votings/new?groupId=" + groupId;
         }
+        decrees.fulfill(groupId, r.id()); // если был указ администрации, он выполнен
         return "redirect:/votings/" + r.id();
     }
 

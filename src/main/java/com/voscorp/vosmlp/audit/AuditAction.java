@@ -38,6 +38,8 @@ public enum AuditAction {
     CANDIDATE_REMOVED("Кандидат убран из голосования"),
     CANDIDATE_DISQUALIFIED("Кандидат дисквалифицирован"),
     VOTING_DECIDED("Решение по голосованию принято"),
+    STAROSTA_REMOVED("Староста снят администратором"),
+    DECREE_OVERDUE("Указ не выполнен в срок"),
     LETTER_SENT("Письмо отправлено"),
     ALERT_ATTENDANCE("Сработал порог посещаемости");
 

@@ -8,9 +8,47 @@
     <header th:replace="~{layout/layout :: topbar('Администрирование')}"></header>
     <main class="page">
 
-      <p class="admin-note">Заявки студентов появятся в разделе «Документы». Здесь замечания и решения об отчислении.</p>
+        <p class="admin-note">Заявки студентов появятся в разделе «Документы». Здесь замечания и решения об отчислении.</p>
 
-      <h2 class="section-title" style="margin-top:0;">Дисциплинарные замечания</h2>
+        <p class="doc-flash ok" th:if="${adminMessage}" th:text="${adminMessage}"></p>
+        <p class="doc-flash bad" th:if="${adminError}" th:text="${adminError}"></p>
+
+        <h2 class="section-title" style="margin-top:0;">Старосты с более чем тремя замечаниями</h2>
+        <p class="admin-note" th:if="${#lists.isEmpty(removalCandidates)}">Таких старост нет.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(removalCandidates)}">
+            <table class="table">
+                <tr><th>Староста</th><th>Группа</th><th>Замечаний</th><th>Куратор</th><th></th></tr>
+                <tr th:each="c : ${removalCandidates}">
+                    <td th:text="${c.name}"></td>
+                    <td th:text="${c.groupName}"></td>
+                    <td th:text="${c.count}"></td>
+                    <td th:text="${c.curatorName}"></td>
+                    <td>
+                        <form th:action="@{/admin/starosta/{id}/remove(id=${c.id})}" method="post"
+                              onsubmit="return confirm('Снять старосту с поста и отправить куратору указ о переголосовании?')">
+                            <button class="btn btn-main" type="submit">Снять с поста</button>
+                        </form>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <h2 class="section-title">Указы кураторам</h2>
+        <p class="admin-note" th:if="${#lists.isEmpty(decreeList)}">Указов пока нет.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(decreeList)}">
+            <table class="table">
+                <tr><th>Группа</th><th>Куратор</th><th>Снятый староста</th><th>Срок</th><th>Статус</th></tr>
+                <tr th:each="d : ${decreeList}">
+                    <td th:text="${d.groupName}"></td>
+                    <td th:text="${d.curatorName}"></td>
+                    <td th:text="${d.removedName}"></td>
+                    <td th:text="${d.deadlineText}"></td>
+                    <td><span class="chip" th:classappend="${d.statusClass}" th:text="${d.statusLabel}"></span></td>
+                </tr>
+            </table>
+        </div>
+
+      <h2 class="section-title">Дисциплинарные замечания</h2>
       <div class="table-wrap">
         <table class="table">
           <tr><th>Студент</th><th>Основание</th><th>Дата</th><th>Статус</th></tr>
