@@ -35,6 +35,10 @@
            th:classappend="${active == 'admindocs'} ? 'active'" th:href="@{/admin/documents}">Документы студентов</a>
         <a class="nav-item" th:if="${currentRole != 'ADMIN'}"
            th:classappend="${active == 'standing'} ? 'active'" th:href="@{/standing}">Положение</a>
+        <a class="nav-item" th:classappend="${active == 'votings'} ? 'active'" th:href="@{/votings}">
+            Голосования
+            <span class="nav-badge" th:if="${pendingVotings != null and pendingVotings > 0}" th:text="${pendingVotings}"></span>
+        </a>
         <a class="nav-item" th:if="${currentRole == 'ADMIN'}"
            th:classappend="${active == 'adminapps'} ? 'active'" th:href="@{/admin/applications}">Заявки</a>
         <span class="nav-item soon">Расписание <span class="nav-soon-tag">скоро</span></span>

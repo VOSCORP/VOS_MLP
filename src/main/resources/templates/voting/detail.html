@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('Голосование', 'votingStyle.css')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{layout/layout :: sidebar('votings')}"></aside>
+    <div class="content">
+        <header th:replace="~{layout/layout :: topbar('Голосование')}"></header>
+        <main class="page">
+
+            <p class="v-flash ok" th:if="${ok}" th:text="${ok}"></p>
+            <p class="v-flash bad" th:if="${error}" th:text="${error}"></p>
+
+            <div class="card v-head">
+                <div>
+                    <h2 th:text="${v.typeLabel}"></h2>
+                    <span class="muted" th:text="${'Группа ' + v.groupName + ' · создал(а) ' + v.createdBy + ' · срок до ' + v.deadlineText}"></span>
+                </div>
+                <span class="chip" th:classappend="${v.statusClass}" th:text="${v.statusLabel}"></span>
+            </div>
+
+            <!-- Идёт голосование: бюллетень -->
+            <form th:if="${v.canVote}" class="card ballot"
+                  th:action="@{/votings/{id}/vote(id=${v.id})}" method="post"
+                  onsubmit="return confirm('После отправки бюллетень изменить нельзя. Отправить?')">
+                <h3>Ваш бюллетень</h3>
+                <p class="muted">Выберите по каждому пункту. Если ничего не выбрать (воздерживаюсь), этот пункт не влияет на результат.
+                    Результаты и чужие голоса вы не увидите, только проценты после завершения.</p>
+                <div class="ballot-row" th:each="o : ${v.options}">
+                    <b th:text="${o.name}"></b>
+                    <div class="ballot-choices">
+                        <label class="radio-row"><input type="radio" th:name="${'choice_' + o.id}" value="FOR">
+                            <span th:text="${v.removal ? 'За снятие' : 'За'}"></span></label>
+                        <label class="radio-row"><input type="radio" th:name="${'choice_' + o.id}" value="AGAINST">
+                            <span th:text="${v.removal ? 'Против снятия' : 'Против'}"></span></label>
+                        <label class="radio-row"><input type="radio" th:name="${'choice_' + o.id}" value="ABSTAIN" checked>
+                            <span>Воздерживаюсь</span></label>
+                    </div>
+                </div>
+                <button class="btn btn-main btn-big" type="submit">Отправить бюллетень</button>
+            </form>
+
+            <p class="card" th:if="${v.open and v.voted}">Вы проголосовали. Результаты откроются после завершения голосования.</p>
+            <p class="card" th:if="${v.notAllowedReason != ''}" th:text="${v.notAllowedReason}"></p>
+
+            <!-- Куратор и админ: ход голосования -->
+            <div class="card" th:if="${v.open and v.manager}">
+                <p>Проголосовали: <b th:text="${v.submitted}"></b> из <b th:text="${v.totalVoters}"></b>.
+                    Кто как голосует, станет видно после завершения.</p>
+                <form th:action="@{/votings/{id}/close(id=${v.id})}" method="post">
+                    <button class="btn btn-main" type="submit" th:disabled="${!v.canClose}">Закрыть досрочно</button>
+                    <span class="muted" th:unless="${v.canClose}">Закрыть досрочно можно, когда проголосуют все.</span>
+                </form>
+                <ul class="muted"><li th:each="o : ${v.options}" th:text="${o.name}"></li></ul>
+            </div>
+
+            <!-- Результаты -->
+            <section th:if="${v.closed}">
+                <h2 class="section-title" style="margin-top:0;">Результаты</h2>
+                <p class="muted">Проценты считаются среди тех, кто выбрал «За» или «Против». Воздержавшиеся не влияют на результат.</p>
+
+                <div class="card chart-card" th:each="r : ${v.results}">
+                    <div class="chart-name">
+                        <b th:text="${r.name}"></b>
+                        <span class="chip ok" th:if="${r.leader}">Лидер</span>
+                    </div>
+
+                    <div class="chart-bar" th:if="${r.decisive > 0}">
+                        <div class="chart-for" th:style="'width:' + ${r.forPercent} + '%'"><span th:text="${r.forPercent + '%'}"></span></div>
+                        <div class="chart-against" th:style="'width:' + ${r.againstPercent} + '%'"><span th:text="${r.againstPercent + '%'}"></span></div>
+                    </div>
+                    <p class="muted" th:if="${r.decisive == 0}">Нет голосов «За» и «Против».</p>
+
+                    <div class="chart-legend">
+                        <span><i class="dot dot-for"></i> <span th:text="${v.removal ? 'За снятие' : 'За'}"></span>: <b th:text="${r.forPercent + '%'}"></b></span>
+                        <span><i class="dot dot-against"></i> <span th:text="${v.removal ? 'Против снятия' : 'Против'}"></span>: <b th:text="${r.againstPercent + '%'}"></b></span>
+                    </div>
+
+                    <!-- только куратор и админ: числа и имена -->
+                    <div class="chart-detail" th:if="${v.manager}">
+                        <p><b>За:</b> <span th:text="${r.forCount}"></span>
+                            <span class="muted" th:if="${!#lists.isEmpty(r.forNames)}" th:text="${' · ' + #strings.listJoin(r.forNames, ', ')}"></span></p>
+                        <p><b>Против:</b> <span th:text="${r.againstCount}"></span>
+                            <span class="muted" th:if="${!#lists.isEmpty(r.againstNames)}" th:text="${' · ' + #strings.listJoin(r.againstNames, ', ')}"></span></p>
+                    </div>
+                </div>
+
+                <p class="muted" th:if="${v.manager}">Проголосовали: <b th:text="${v.submitted}"></b> из <b th:text="${v.totalVoters}"></b>.</p>
+            </section>
+
+            <p><a class="btn" th:href="@{/votings}">К списку</a></p>
+
+        </main>
+    </div>
+</div>
+</body>
+</html>

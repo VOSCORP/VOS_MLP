@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('Голосования', 'votingStyle.css')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{layout/layout :: sidebar('votings')}"></aside>
+    <div class="content">
+        <header th:replace="~{layout/layout :: topbar('Голосования')}"></header>
+        <main class="page">
+
+            <div class="v-actions" th:if="${canCreate}">
+                <a class="btn btn-main" th:href="@{/votings/new}">Создать голосование</a>
+            </div>
+
+            <p th:if="${isParent}">Для родителей голосования пока не проводятся.</p>
+            <p th:if="${#lists.isEmpty(items) and !isParent}">Голосований пока нет.</p>
+
+            <ul class="v-list">
+                <li th:each="v : ${items}">
+                    <a class="card v-item" th:href="@{/votings/{id}(id=${v.id})}">
+                        <div class="v-main">
+                            <b th:text="${v.title}"></b>
+                            <span class="muted" th:text="${'Группа ' + v.groupName + ' · срок до ' + v.deadlineText}"></span>
+                        </div>
+                        <div class="v-side">
+                            <span class="chip warn" th:if="${v.mine == 'Ждёт вашего голоса'}" th:text="${v.mine}"></span>
+                            <span class="muted" th:if="${v.mine != '' and v.mine != 'Ждёт вашего голоса'}" th:text="${v.mine}"></span>
+                            <span class="chip" th:classappend="${v.statusClass}" th:text="${v.statusLabel}"></span>
+                        </div>
+                    </a>
+                </li>
+            </ul>
+
+        </main>
+    </div>
+</div>
+</body>
+</html>

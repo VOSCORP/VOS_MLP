@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('Новое голосование', 'votingStyle.css')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{layout/layout :: sidebar('votings')}"></aside>
+    <div class="content">
+        <header th:replace="~{layout/layout :: topbar('Новое голосование')}"></header>
+        <main class="page">
+
+            <p class="v-flash bad" th:if="${error}" th:text="${error}"></p>
+
+            <form class="v-filter" method="get" th:action="@{/votings/new}" th:if="${#lists.size(groups) > 1}">
+                <label>Группа
+                    <select name="groupId" onchange="this.form.submit()">
+                        <option th:each="g : ${groups}" th:value="${g.id}" th:text="${g.name}" th:selected="${g.id == selectedGroupId}"></option>
+                    </select>
+                </label>
+            </form>
+
+            <form id="vForm" class="v-form" th:action="@{/votings}" method="post">
+                <input type="hidden" name="groupId" th:value="${selectedGroupId}">
+
+                <div class="field">Тип голосования
+                    <label class="radio-row" th:each="t, st : ${types}">
+                        <input type="radio" name="type" th:value="${t.name()}" th:checked="${st.first}"> <span th:text="${t.label}"></span>
+                    </label>
+                </div>
+
+                <div id="candidateBox">
+                    <h3 class="v-sub">Кандидаты (подходят по всем условиям, не больше трёх)</h3>
+                    <p class="muted">Условия: повышенная стипендия (синяя галочка), посещаемость от 90%, нет блокировок.</p>
+                    <p th:if="${#lists.isEmpty(candidates.eligible)}">Сейчас в группе нет подходящих кандидатов.</p>
+                    <label class="cand-row" th:each="c : ${candidates.eligible}">
+                        <input type="checkbox" name="candidateIds" th:value="${c.id}">
+                        <b th:text="${c.name}"></b>
+                        <span class="muted" th:text="${'посещаемость ' + c.attendance + '%'}"></span>
+                        <span class="chip ok">повышенная стипендия</span>
+                    </label>
+
+                    <details class="v-others" th:if="${!#lists.isEmpty(candidates.others)}">
+                        <summary th:text="${'Не подходят: ' + #lists.size(candidates.others)}"></summary>
+                        <ul>
+                            <li th:each="c : ${candidates.others}"><b th:text="${c.name}"></b>:
+                                <span class="muted" th:text="${c.reasonText}"></span></li>
+                        </ul>
+                    </details>
+                </div>
+
+                <p class="muted" id="removalNote" hidden>В голосовании о снятии единственный пункт: текущий староста группы. «За» значит за снятие.</p>
+
+                <p class="muted">Голосование идёт 3 дня. Голосуют все студенты группы, кроме кандидатов. Выбор в бюллетене окончательный.</p>
+                <div>
+                    <button class="btn btn-main btn-big" type="submit">Запустить голосование</button>
+                    <a class="btn btn-big" th:href="@{/votings}">Отмена</a>
+                </div>
+            </form>
+
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/votingNew.js}"></script>
+</body>
+</html>

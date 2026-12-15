@@ -168,3 +168,10 @@ input[type="text"]:focus, select:focus { border-color: var(--primary); }
 .prio-high .prio-badge { background: var(--prio-high); }
 .prio-urgent .prio-badge { background: var(--prio-urgent); color: #FFFFFF; }
 .prio-critical .prio-badge { background: var(--prio-critical); color: #FFFFFF; }
+
+
+.nav-badge {
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  background: var(--pinkie-pink); color: var(--snow-night);
+  font-size: 12px; font-weight: 800; line-height: 20px; text-align: center;
+}

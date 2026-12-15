@@ -2,6 +2,7 @@ package com.voscorp.vosmlp.auth;
 
 import com.voscorp.vosmlp.messages.LetterService;
 import com.voscorp.vosmlp.notifications.NotificationService;
+import com.voscorp.vosmlp.voting.VotingService;
 import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -21,11 +22,14 @@ public class CurrentUserAdvice {
     private final AppUserRepository users;
     private final NotificationService notifications;
     private final LetterService letters;
+    private final VotingService votings;
 
-    public CurrentUserAdvice(AppUserRepository users, NotificationService notifications, LetterService letters) {
+    public CurrentUserAdvice(AppUserRepository users, NotificationService notifications,
+                             LetterService letters, VotingService votings) {
         this.users = users;
         this.notifications = notifications;
         this.letters = letters;
+        this.votings = votings;
     }
 
     @ModelAttribute
@@ -37,6 +41,7 @@ public class CurrentUserAdvice {
             model.addAttribute("currentRoleLabel", LABELS.get(u.getRole()));
             model.addAttribute("unreadCount", notifications.unreadCount(u));
             model.addAttribute("unreadLetters", letters.unreadCount(u));
+            model.addAttribute("pendingVotings", votings.pendingFor(u));
         });
     }
 }

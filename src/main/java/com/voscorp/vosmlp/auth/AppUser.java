@@ -15,6 +15,8 @@ public class AppUser {
 
     private String passwordHash;
     private String fullName;
+    private java.time.LocalDateTime votingBannedUntil;     // нельзя голосовать и быть кандидатом
+    private java.time.LocalDateTime candidacyBannedUntil;  // нельзя быть старостой (дисквалификация)
 
     @Enumerated(EnumType.STRING)
     @Column(name = "user_role")
@@ -41,4 +43,17 @@ public class AppUser {
 
     public Student getLinkedStudent() { return linkedStudent; }
     public void setLinkedStudent(Student linkedStudent) { this.linkedStudent = linkedStudent; }
+
+    public java.time.LocalDateTime getVotingBannedUntil() { return votingBannedUntil; }
+    public void setVotingBannedUntil(java.time.LocalDateTime value) { this.votingBannedUntil = value; }
+    public java.time.LocalDateTime getCandidacyBannedUntil() { return candidacyBannedUntil; }
+    public void setCandidacyBannedUntil(java.time.LocalDateTime value) { this.candidacyBannedUntil = value; }
+
+    public boolean isVotingBanned() {
+        return votingBannedUntil != null && votingBannedUntil.isAfter(java.time.LocalDateTime.now());
+    }
+
+    public boolean isCandidacyBanned() {
+        return candidacyBannedUntil != null && candidacyBannedUntil.isAfter(java.time.LocalDateTime.now());
+    }
 }

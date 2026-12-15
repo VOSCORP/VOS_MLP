@@ -30,6 +30,9 @@ public enum AuditAction {
     APPLICATION_RETURNED("Заявка возвращена преподавателю"),
     LETTER_ESCALATED("Письмо передано администрации"),
     STANDING_RECORD_ADDED("Запись в положении"),
+    VOTING_CREATED("Голосование создано"),
+    VOTING_CLOSED("Голосование завершено"),
+    BALLOT_SUBMITTED("Бюллетень отправлен"),
     LETTER_SENT("Письмо отправлено"),
     ALERT_ATTENDANCE("Сработал порог посещаемости");
 
